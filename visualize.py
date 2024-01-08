@@ -303,7 +303,6 @@ if __name__ == "__main__":
             continue
         blocks.append((i, (x0, y0, z0, x1, y1, z1)))
         i += 1
-    blocks.sort(key=lambda block: (block[1][0] + block[1][1], block[1][2]))
     (L, W, H) = args.truck_dimensions
     # Drawing the truck
     for y in range(0, W, 10):
@@ -315,12 +314,18 @@ if __name__ == "__main__":
         for y in range(0, W, 10):
             svg_content.append(voxel(x, y, -2, x + 10, y + 10, 0, rgb(0, 0, 0), (0, 0, 0, L, H, W)))
     # Drawing the blocks
+    voxels = []
     for (i, (x0, y0, z0, x1, y1, z1)) in blocks:
         for x in range(x0, x1, 10):
             for y in range(y0, y1, 10):
                 for z in range(z0, z1, 10):
-                    svg_content.append(
-                        voxel(x, y, z, x + 10, y + 10, z + 10, COLORS[i % len(COLORS)], (x0, y0, z0, x1, y1, z1)))
+                    voxels.append(((x, y, z),
+                                   voxel(x, y, z, x + 10, y + 10, z + 10, COLORS[i % len(COLORS)],
+                                         (x0, y0, z0, x1, y1, z1))))
+    voxels.sort(key=lambda it: (it[0][0] + it[0][1], it[0][2]))
+    for voxel in voxels:
+        (coord, shape) = voxel
+        svg_content.append(shape)
     svg_content.append("</svg>")
 
     with tempfile.NamedTemporaryFile(mode="w", suffix=".svg", delete=False) as f:
