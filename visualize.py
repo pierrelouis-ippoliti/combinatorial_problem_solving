@@ -122,6 +122,18 @@ def path(points, fill=None, fill_opacity=None, stroke=None, stroke_width=None, s
     }
     return f"""<path d="{' '.join(points)} z" {' '.join(f'{k}="{v}"' for (k, v) in attrs.items() if v is not None)} />"""
 
+def is_on_left(other, item):
+    (x0, y0, z0, x1, y1, z1) = range(6)
+    return (other[x0], other[y0], other[z0]) == (item[x0], item[y1], item[z0])
+def is_in_front_of(other, item):
+    (x0, y0, z0, x1, y1, z1) = range(6)
+    return (other[x0], other[y0], other[z0]) == (item[x1], item[y0], item[z0])
+def is_above(other, item):
+    (x0, y0, z0, x1, y1, z1) = range(6)
+    return (other[x0], other[y0], other[z0]) == (item[x0], item[y0], item[z1])
+
+def is_hidden(item, others):
+    return any([ is_on_left(o[0], item) for o in others ]) and any([ is_in_front_of(o[0], item) for o in others ]) and any([ is_above(o[0], item) for o in others ])
 
 def voxel(x0, y0, z0, x1, y1, z1, color, shape):
     scale = 1
@@ -305,25 +317,34 @@ if __name__ == "__main__":
         i += 1
     (L, W, H) = args.truck_dimensions
     # Drawing the truck
+    svg_content.append(voxel(-2, 0, 0, 0, H + 10, W + 10, rgb(64, 64, 64), (0, 0, 0, L, H, W)))
+    svg_content.append(voxel(0, -2, 0, L + 10, 0, W + 10, rgb(32, 32, 32), (0, 0, 0, L, H, W)))
+    svg_content.append(voxel(0, 0, -2, L + 10, H + 10, 0, rgb(0, 0, 0), (0, 0, 0, L, H, W)))
     for y in range(0, W, 10):
         for z in range(0, H, 10):
-            svg_content.append(voxel(-2, y, z, 0, y + 10, z + 10, rgb(64, 64, 64), (0, 0, 0, L, H, W)))
+            pass
+            # svg_content.append(voxel(-2, y, z, 0, y + 10, z + 10, rgb(64, 64, 64), (0, 0, 0, L, H, W)))
     for x in range(0, L, 10):
         for z in range(0, H, 10):
-            svg_content.append(voxel(x, -2, z, x + 10, 0, z + 10, rgb(32, 32, 32), (0, 0, 0, L, H, W)))
+            pass
+            # svg_content.append(voxel(x, -2, z, x + 10, 0, z + 10, rgb(32, 32, 32), (0, 0, 0, L, H, W)))
         for y in range(0, W, 10):
-            svg_content.append(voxel(x, y, -2, x + 10, y + 10, 0, rgb(0, 0, 0), (0, 0, 0, L, H, W)))
+            pass
+            # svg_content.append(voxel(x, y, -2, x + 10, y + 10, 0, rgb(0, 0, 0), (0, 0, 0, L, H, W)))
     # Drawing the blocks
     voxels = []
     for (i, (x0, y0, z0, x1, y1, z1)) in blocks:
         for x in range(x0, x1, 10):
             for y in range(y0, y1, 10):
                 for z in range(z0, z1, 10):
-                    voxels.append(((x, y, z),
+                    voxels.append(((x, y, z, x + 10, y + 10, z + 10),
                                    voxel(x, y, z, x + 10, y + 10, z + 10, COLORS[i % len(COLORS)],
                                          (x0, y0, z0, x1, y1, z1))))
     voxels.sort(key=lambda it: (it[0][0] + it[0][1], it[0][2]))
-    for voxel in voxels:
+
+    visible_voxels = [ i for i in voxels if not is_hidden(i[0], voxels) ]
+
+    for voxel in visible_voxels:
         (coord, shape) = voxel
         svg_content.append(shape)
     svg_content.append("</svg>")
