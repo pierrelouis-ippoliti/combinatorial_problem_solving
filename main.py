@@ -48,7 +48,9 @@ def solve_with_cp(vehicle_dims, items, time_limit, max_vehicles):
 
 def solve_with_adhoc(vehicle_dims, items, time_limit, max_vehicles):
     """Résout avec l'approche ad-hoc (heuristiques + recherche locale)"""
-    from src.solver_adhoc import solve_adhoc
+    # from src.solver_adhoc import solve_adhoc
+    from src.ad_hoc.first_fit_decreasing.solver_ffd import solve_ffd
+    from src.ad_hoc.binary_space_partitioning.solver_bsp import solve_bsp
     from src.common import Vehicle, Item
     
     L, W, H = vehicle_dims
@@ -56,7 +58,7 @@ def solve_with_adhoc(vehicle_dims, items, time_limit, max_vehicles):
     
     items_obj = [Item(l, w, h, d, i) for i, (l, w, h, d) in enumerate(items)]
     
-    status, placements, num_vehicles, solve_time = solve_adhoc(
+    status, placements, num_vehicles, solve_time = solve_bsp(
         vehicle, items_obj, time_limit, verbose=False
     )
     

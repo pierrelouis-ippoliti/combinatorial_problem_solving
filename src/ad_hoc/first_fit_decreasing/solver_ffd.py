@@ -236,7 +236,7 @@ class BinPacking3DAdHoc:
                   f"{pos.x + item.length} {pos.y + item.width} {pos.z + item.height}")
 
 
-def solve_adhoc(vehicle: Vehicle, items: list[Item], time_limit: int = 300, 
+def solve_ffd(vehicle: Vehicle, items: list[Item], time_limit: int = 300, 
                 verbose: bool = False) -> tuple[str, list, int, float]:
     """
     Ad-hoc resolution interface
