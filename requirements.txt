@@ -1,0 +1,16 @@
+# Dépendances pour le projet de bin packing 3D
+# Installation: pip install -r requirements.txt
+
+# Solveur générique CP-SAT (Google OR-Tools)
+ortools>=9.7.0
+
+# Note: L'approche ad-hoc n'utilise AUCUNE bibliothèque externe
+# Elle est implémentée manuellement avec uniquement les bibliothèques standard Python
+
+# Pour les visualisations (déjà présent)
+# Aucune dépendance externe nécessaire pour visualize.py
+
+# Pour le développement et les tests (optionnel)
+pytest>=7.4.0
+numpy>=1.24.0
+matplotlib>=3.7.0

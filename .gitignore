@@ -1,1 +1,78 @@
-.idea
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Tests et résultats
+tests/instances/*.txt
+tests/scaling/*.txt
+benchmarks/results/*.json
+benchmarks/results/*.txt
+*.log
+
+# Fichiers temporaires
+*.tmp
+*.temp
+temp_*
+demo_output.txt
+
+# SVG générés par visualize.py
+*.svg
+
+# Rapports
+*.pdf
+rapport/
+
+# Ne pas ignorer les fichiers d'exemple
+!input.sample
+!output.sample
+
+# PyCharm
+.idea/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS
+Thumbs.db
