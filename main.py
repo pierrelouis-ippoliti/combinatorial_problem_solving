@@ -139,6 +139,12 @@ Exemples d'utilisation:
     else:
         vehicle_dims, num_items, items = read_input(sys.stdin)
     
+    # Validation des contraintes
+    from src.common import Vehicle, Item, validate_constraints
+    v_obj = Vehicle(*vehicle_dims)
+    i_objs = [Item(l, w, h, d, i) for i, (l, w, h, d) in enumerate(items)]
+    validate_constraints(v_obj, i_objs)
+    
     # Affichage des informations si mode verbeux
     if args.verbose:
         print(f"Véhicule: {vehicle_dims[0]}x{vehicle_dims[1]}x{vehicle_dims[2]}", file=sys.stderr)

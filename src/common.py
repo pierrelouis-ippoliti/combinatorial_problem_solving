@@ -96,3 +96,53 @@ class Solution:
             return (f"Solution(status={self.status}, vehicles={self.num_vehicles}, "
                    f"items={len(self.items)}, time={self.solve_time:.2f}s)")
         return f"Solution(status={self.status})"
+
+
+def validate_constraints(vehicle: Vehicle, items: list[Item]) -> bool:
+    """
+    Vérifie que les données respectent les contraintes du problème.
+    Affiche des avertissements si les contraintes ne sont pas respectées.
+    
+    Contraintes:
+    20 ≤ L ≤ 400, 20 ≤ W ≤ 210, 20 ≤ H ≤ 220
+    1 ≤ M ≤ 1000
+    10 ≤ Li ≤ 500, 10 ≤ Wi ≤ 500, 10 ≤ Hi ≤ 500
+    -1 ≤ Di ≤ 1000
+    """
+    import sys
+    
+    valid = True
+    
+    # Vérification du véhicule
+    if not (20 <= vehicle.length <= 400):
+        print(f"Warning: Vehicle length {vehicle.length} out of bounds [20, 400]", file=sys.stderr)
+        valid = False
+    if not (20 <= vehicle.width <= 210):
+        print(f"Warning: Vehicle width {vehicle.width} out of bounds [20, 210]", file=sys.stderr)
+        valid = False
+    if not (20 <= vehicle.height <= 220):
+        print(f"Warning: Vehicle height {vehicle.height} out of bounds [20, 220]", file=sys.stderr)
+        valid = False
+        
+    # Vérification du nombre d'articles
+    M = len(items)
+    if not (1 <= M <= 1000):
+        print(f"Warning: Number of items {M} out of bounds [1, 1000]", file=sys.stderr)
+        valid = False
+        
+    # Vérification des articles
+    for item in items:
+        if not (10 <= item.length <= 500):
+            print(f"Warning: Item {item.index} length {item.length} out of bounds [10, 500]", file=sys.stderr)
+            valid = False
+        if not (10 <= item.width <= 500):
+            print(f"Warning: Item {item.index} width {item.width} out of bounds [10, 500]", file=sys.stderr)
+            valid = False
+        if not (10 <= item.height <= 500):
+            print(f"Warning: Item {item.index} height {item.height} out of bounds [10, 500]", file=sys.stderr)
+            valid = False
+        if not (-1 <= item.delivery_order <= 1000):
+            print(f"Warning: Item {item.index} delivery order {item.delivery_order} out of bounds [-1, 1000]", file=sys.stderr)
+            valid = False
+            
+    return valid

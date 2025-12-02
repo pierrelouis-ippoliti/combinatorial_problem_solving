@@ -24,13 +24,23 @@ test-sample: ## Teste avec l'exemple fourni (input.sample)
 	@echo "$(BLUE)Test avec input.sample (CP)...$(NC)"
 	python main.py --solver cp --input tests/samples/input.sample --verbose
 
-cp: ## Résout avec CP (nécessite input.txt ou redirection stdin)
+cp: ## Résout avec CP (usage: make cp [input.txt])
 	@echo "$(BLUE)Résolution avec CP...$(NC)"
-	python main.py --solver cp
+	@ARGS="$(filter-out $@,$(MAKECMDGOALS))"; \
+	if [ -z "$$ARGS" ]; then \
+		python main.py --solver cp; \
+	else \
+		python main.py --solver cp --input $$ARGS; \
+	fi
 
-adhoc: ## Résout avec l'approche ad-hoc (nécessite input.txt ou redirection stdin)
+adhoc: ## Résout avec l'approche ad-hoc (usage: make adhoc [input.txt])
 	@echo "$(BLUE)Résolution avec approche ad-hoc...$(NC)"
-	python main.py --solver adhoc
+	@ARGS="$(filter-out $@,$(MAKECMDGOALS))"; \
+	if [ -z "$$ARGS" ]; then \
+		python main.py --solver adhoc; \
+	else \
+		python main.py --solver adhoc --input $$ARGS; \
+	fi
 
 generate: ## Génère la suite de tests complète
 	@echo "$(BLUE)Génération des jeux de tests...$(NC)"
@@ -57,13 +67,14 @@ validate: ## Valide une solution (usage: make validate INPUT=test.txt OUTPUT=out
 	@echo "$(BLUE)Validation de la solution...$(NC)"
 	python src/validate_solution.py $(INPUT) $(OUTPUT)
 
-visualize: ## Visualise une solution (usage: make visualize OUTPUT=output.txt)
-	@if [ -z "$(OUTPUT)" ]; then \
-		echo "$(YELLOW)Usage: make visualize OUTPUT=output.txt$(NC)"; \
+visualize: ## Visualise une solution (usage: make visualize output.txt)
+	@ARGS="$(filter-out $@,$(MAKECMDGOALS))"; \
+	if [ -z "$$ARGS" ]; then \
+		echo "$(YELLOW)Usage: make visualize output.txt$(NC)"; \
 		exit 1; \
-	fi
-	@echo "$(BLUE)Visualisation de la solution...$(NC)"
-	python src/visualize.py $(OUTPUT)
+	fi; \
+	echo "$(BLUE)Visualisation de la solution...$(NC)"; \
+	python src/visualize.py $$ARGS
 
 clean: ## Nettoie les fichiers générés
 	@echo "$(BLUE)Nettoyage...$(NC)"
@@ -135,5 +146,9 @@ stats: ## Affiche les statistiques du projet
 		echo "  Résultats de benchmark:"; \
 		find benchmarks/results -name "*.json" -type f | wc -l; \
 	fi
+
+# Catch-all target to allow arguments (e.g. make cp input.txt)
+%:
+	@:
 
 .DEFAULT_GOAL := help
