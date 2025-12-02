@@ -71,14 +71,16 @@ def solve_with_adhoc(vehicle_dims, items, time_limit, max_vehicles):
         for placed in placements:
             pos = placed.position
             item = placed.item
+            # Utiliser les dimensions réelles (après rotation)
+            x0, y0, z0, x1, y1, z1 = placed.get_bounds()
             solution['items'].append({
                 'vehicle': pos.vehicle_id,
-                'x0': pos.x,
-                'y0': pos.y,
-                'z0': pos.z,
-                'x1': pos.x + item.length,
-                'y1': pos.y + item.width,
-                'z1': pos.z + item.height
+                'x0': x0,
+                'y0': y0,
+                'z0': z0,
+                'x1': x1,
+                'y1': y1,
+                'z1': z1
             })
         return solution
     else:

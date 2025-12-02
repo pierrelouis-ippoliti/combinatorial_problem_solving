@@ -25,6 +25,15 @@ class Item:
         self.index = index
         self.volume = length * width * height
     
+    def get_orientations(self):
+        """Retourne les 6 orientations possibles (l, w, h)"""
+        l, w, h = self.length, self.width, self.height
+        return list(set([
+            (l, w, h), (l, h, w),
+            (w, l, h), (w, h, l),
+            (h, l, w), (h, w, l)
+        ]))
+    
     def __repr__(self):
         return (f"Item(index={self.index}, dims={self.length}×{self.width}×{self.height}, "
                 f"delivery={self.delivery_order}, volume={self.volume})")
@@ -46,10 +55,14 @@ class Vehicle:
         self.volume = length * width * height
     
     def can_fit(self, item: Item) -> bool:
-        """Vérifie si un article peut rentrer dans le véhicule"""
-        return (item.length <= self.length and 
-                item.width <= self.width and 
-                item.height <= self.height)
+        """Vérifie si un article peut rentrer dans le véhicule (avec rotation)"""
+        # Trier les dimensions pour vérifier si ça rentre
+        item_dims = sorted([item.length, item.width, item.height])
+        vehicle_dims = sorted([self.length, self.width, self.height])
+        
+        return (item_dims[0] <= vehicle_dims[0] and 
+                item_dims[1] <= vehicle_dims[1] and 
+                item_dims[2] <= vehicle_dims[2])
     
     def __repr__(self):
         return f"Vehicle(dims={self.length}×{self.width}×{self.height}, volume={self.volume})"

@@ -21,11 +21,11 @@ install: ## Installe les dépendances
 	@echo "$(GREEN)✓ Installation terminée$(NC)"
 
 test-sample: ## Teste avec l'exemple fourni (input.sample)
-	@echo "$(BLUE)Test avec input.sample (CP-SAT)...$(NC)"
+	@echo "$(BLUE)Test avec input.sample (CP)...$(NC)"
 	python main.py --solver cp --input tests/samples/input.sample --verbose
 
-cp: ## Résout avec CP-SAT (nécessite input.txt ou redirection stdin)
-	@echo "$(BLUE)Résolution avec CP-SAT...$(NC)"
+cp: ## Résout avec CP (nécessite input.txt ou redirection stdin)
+	@echo "$(BLUE)Résolution avec CP...$(NC)"
 	python main.py --solver cp
 
 adhoc: ## Résout avec l'approche ad-hoc (nécessite input.txt ou redirection stdin)
@@ -92,7 +92,7 @@ demo: ## Démonstration complète du projet
 	@echo "$(BLUE)   DÉMONSTRATION DU PROJET RPC$(NC)"
 	@echo "$(BLUE)═══════════════════════════════════════$(NC)"
 	@echo ""
-	@echo "$(GREEN)1. Test avec CP-SAT (solveur générique)$(NC)"
+	@echo "$(GREEN)1. Test avec CP (solveur générique)$(NC)"
 	python main.py --solver cp --input tests/samples/input.sample --verbose
 	@echo ""
 	@echo "$(GREEN)2. Test avec approche ad-hoc (heuristiques + recherche locale)$(NC)"

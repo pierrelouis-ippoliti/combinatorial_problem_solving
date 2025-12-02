@@ -40,9 +40,7 @@ class BinPacking3DSolver:
     def check_feasibility(self) -> bool:
         """Vérifie si le problème est faisable (aucun article trop grand)"""
         for item in self.items:
-            if (item.length > self.vehicle.length or 
-                item.width > self.vehicle.width or 
-                item.height > self.vehicle.height):
+            if not self.vehicle.can_fit(item):
                 return False
         return True
     
@@ -67,28 +65,43 @@ class BinPacking3DSolver:
         
         # Création des variables pour chaque article
         for i, item in enumerate(self.items):
+            # Variables de dimensions (avec rotation)
+            # On utilise les orientations possibles
+            orientations = item.get_orientations()
+            orientation_bools = [self.model.NewBoolVar(f'orient_{i}_{k}') for k in range(len(orientations))]
+            self.model.Add(sum(orientation_bools) == 1)
+            
+            dx_var = self.model.NewIntVar(1, self.vehicle.length, f'dx_{i}')
+            dy_var = self.model.NewIntVar(1, self.vehicle.width, f'dy_{i}')
+            dz_var = self.model.NewIntVar(1, self.vehicle.height, f'dz_{i}')
+            
+            self.model.Add(dx_var == sum(orientations[k][0] * orientation_bools[k] for k in range(len(orientations))))
+            self.model.Add(dy_var == sum(orientations[k][1] * orientation_bools[k] for k in range(len(orientations))))
+            self.model.Add(dz_var == sum(orientations[k][2] * orientation_bools[k] for k in range(len(orientations))))
+
             # Variables de position
-            x_var = self.model.NewIntVar(0, self.vehicle.length - item.length, f'x_{i}')
-            y_var = self.model.NewIntVar(0, self.vehicle.width - item.width, f'y_{i}')
-            z_var = self.model.NewIntVar(0, self.vehicle.height - item.height, f'z_{i}')
+            # Note: la borne sup dépend de la dimension choisie, on met le max possible
+            x_var = self.model.NewIntVar(0, self.vehicle.length, f'x_{i}')
+            y_var = self.model.NewIntVar(0, self.vehicle.width, f'y_{i}')
+            z_var = self.model.NewIntVar(0, self.vehicle.height, f'z_{i}')
             
             # Variables de fin
-            x_end_var = self.model.NewIntVar(item.length, self.vehicle.length, f'x_end_{i}')
-            y_end_var = self.model.NewIntVar(item.width, self.vehicle.width, f'y_end_{i}')
-            z_end_var = self.model.NewIntVar(item.height, self.vehicle.height, f'z_end_{i}')
+            x_end_var = self.model.NewIntVar(0, self.vehicle.length, f'x_end_{i}')
+            y_end_var = self.model.NewIntVar(0, self.vehicle.width, f'y_end_{i}')
+            z_end_var = self.model.NewIntVar(0, self.vehicle.height, f'z_end_{i}')
             
             # Contraintes de cohérence
-            self.model.Add(x_end_var == x_var + item.length)
-            self.model.Add(y_end_var == y_var + item.width)
-            self.model.Add(z_end_var == z_var + item.height)
+            self.model.Add(x_end_var == x_var + dx_var)
+            self.model.Add(y_end_var == y_var + dy_var)
+            self.model.Add(z_end_var == z_var + dz_var)
             
             # ID du véhicule
             vehicle_var = self.model.NewIntVar(0, self.max_vehicles - 1, f'vehicle_{i}')
             
             # Intervalles pour les contraintes de non-chevauchement
-            x_interval = self.model.NewIntervalVar(x_var, item.length, x_end_var, f'x_interval_{i}')
-            y_interval = self.model.NewIntervalVar(y_var, item.width, y_end_var, f'y_interval_{i}')
-            z_interval = self.model.NewIntervalVar(z_var, item.height, z_end_var, f'z_interval_{i}')
+            x_interval = self.model.NewIntervalVar(x_var, dx_var, x_end_var, f'x_interval_{i}')
+            y_interval = self.model.NewIntervalVar(y_var, dy_var, y_end_var, f'y_interval_{i}')
+            z_interval = self.model.NewIntervalVar(z_var, dz_var, z_end_var, f'z_interval_{i}')
             
             self.x.append(x_var)
             self.y.append(y_var)

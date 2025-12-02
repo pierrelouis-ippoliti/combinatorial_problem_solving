@@ -28,19 +28,25 @@ class Position:
 
 
 class PlacedItem:
-    """Article placé avec sa position"""
-    def __init__(self, item: Item, position: Position):
+    """Article placé avec sa position et ses dimensions (après rotation)"""
+    def __init__(self, item: Item, position: Position, dimensions: Tuple[int, int, int] = None):
         self.item = item
         self.position = position
+        # Si dimensions non spécifiées, utiliser celles de l'item (pas de rotation)
+        if dimensions is None:
+            self.dimensions = (item.length, item.width, item.height)
+        else:
+            self.dimensions = dimensions
     
     def get_bounds(self) -> Tuple[int, int, int, int, int, int]:
         """Retourne les coordonnées (x1, y1, z1, x2, y2, z2)"""
         pos = self.position
+        l, w, h = self.dimensions
         return (
             pos.x, pos.y, pos.z,
-            pos.x + self.item.length,
-            pos.y + self.item.width,
-            pos.z + self.item.height
+            pos.x + l,
+            pos.y + w,
+            pos.z + h
         )
     
     def overlaps(self, other: 'PlacedItem') -> bool:
@@ -129,9 +135,10 @@ class BinPacking3DAdHoc:
             
             # Essayer de placer dans un véhicule existant
             for vehicle_id, vehicle_items in enumerate(vehicles_used):
-                position = self._find_position_in_vehicle(item, vehicle_items, vehicle_id)
-                if position:
-                    placed_item = PlacedItem(item, position)
+                result = self._find_position_in_vehicle(item, vehicle_items, vehicle_id)
+                if result:
+                    position, dims = result
+                    placed_item = PlacedItem(item, position, dims)
                     placements.append(placed_item)
                     vehicle_items.append(placed_item)
                     placed = True
@@ -145,11 +152,22 @@ class BinPacking3DAdHoc:
                 vehicle_id = len(vehicles_used)
                 position = Position(0, 0, 0, vehicle_id)
                 
-                # Vérifier que l'article rentre dans le véhicule
+                # Vérifier que l'article rentre dans le véhicule (avec rotation)
                 if not self.vehicle.can_fit(item):
                     return None
                 
-                placed_item = PlacedItem(item, position)
+                # Trouver une orientation valide pour le véhicule vide
+                valid_dims = None
+                for dims in item.get_orientations():
+                    l, w, h = dims
+                    if l <= self.vehicle.length and w <= self.vehicle.width and h <= self.vehicle.height:
+                        valid_dims = dims
+                        break
+                
+                if valid_dims is None:
+                    return None
+                
+                placed_item = PlacedItem(item, position, valid_dims)
                 placements.append(placed_item)
                 vehicles_used.append([placed_item])
         
@@ -163,8 +181,8 @@ class BinPacking3DAdHoc:
         return placements
     
     def _find_position_in_vehicle(self, item: Item, vehicle_items: List[PlacedItem], 
-                                   vehicle_id: int) -> Optional[Position]:
-        """Trouve une position valide pour un article dans un véhicule"""
+                                   vehicle_id: int) -> Optional[Tuple[Position, Tuple[int, int, int]]]:
+        """Trouve une position valide et une orientation pour un article dans un véhicule"""
         # Stratégie: essayer les coins et positions le long des articles existants
         candidate_positions = [(0, 0, 0)]
         
@@ -181,20 +199,26 @@ class BinPacking3DAdHoc:
         # Trier par (z, y, x) pour privilégier les positions basses
         candidate_positions.sort(key=lambda p: (p[2], p[1], p[0]))
         
+        # Essayer toutes les orientations possibles
+        orientations = item.get_orientations()
+        
         for x, y, z in candidate_positions:
-            # Vérifier les limites du véhicule
-            if (x + item.length > self.vehicle.length or
-                y + item.width > self.vehicle.width or
-                z + item.height > self.vehicle.height):
-                continue
-            
-            # Créer un placement temporaire
-            position = Position(x, y, z, vehicle_id)
-            temp_placed = PlacedItem(item, position)
-            
-            # Vérifier les chevauchements
-            if not any(temp_placed.overlaps(placed) for placed in vehicle_items):
-                return position
+            for dims in orientations:
+                l, w, h = dims
+                
+                # Vérifier les limites du véhicule
+                if (x + l > self.vehicle.length or
+                    y + w > self.vehicle.width or
+                    z + h > self.vehicle.height):
+                    continue
+                
+                # Créer un placement temporaire
+                position = Position(x, y, z, vehicle_id)
+                temp_placed = PlacedItem(item, position, dims)
+                
+                # Vérifier les chevauchements
+                if not any(temp_placed.overlaps(placed) for placed in vehicle_items):
+                    return position, dims
         
         return None
     
@@ -297,14 +321,15 @@ class BinPacking3DAdHoc:
                     continue
                 
                 # Essayer de placer l'article dans le véhicule cible
-                position = self._find_position_in_vehicle(
+                result = self._find_position_in_vehicle(
                     item_to_move.item, vehicles[target_vid], target_vid
                 )
                 
-                if position:
+                if result:
+                    position, dims = result
                     # Créer une nouvelle solution
                     new_solution = [p for p in self.best_solution if p != item_to_move]
-                    new_solution.append(PlacedItem(item_to_move.item, position))
+                    new_solution.append(PlacedItem(item_to_move.item, position, dims))
                     
                     # Vérifier si on a réduit le nombre de véhicules
                     new_num_vehicles = self._count_vehicles(new_solution)
