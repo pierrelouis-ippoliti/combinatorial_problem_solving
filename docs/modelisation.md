@@ -145,18 +145,18 @@ Basée sur le volume total des articles (relaxation continue).
 
 ---
 
-## 6. Approche 1 : CP-SAT (Solveur Générique)
+## 6. Approche 1 : CP (Solveur Générique)
 
 ### 6.1 Principe
 
-Utilisation du solveur **CP-SAT** (OR-Tools, Google) avec :
+Utilisation du solveur **CP** (OR-Tools, Google) avec :
 
 - Programmation par contraintes
 - Propagation de contraintes
 - Recherche arborescente avec backtracking
 - Contraintes globales optimisées
 
-### 6.2 Modélisation CP-SAT
+### 6.2 Modélisation CP
 
 #### Variables
 
@@ -173,7 +173,7 @@ vehicle_i = IntVar(0, K_max)
 
 #### Contraintes Globales
 
-**NoOverlap3D** (contrainte native CP-SAT) :
+**NoOverlap3D** (contrainte native CP) :
 
 ```python
 model.AddNoOverlap2D([interval_x[i] for i in items],
@@ -410,7 +410,7 @@ Fonction Vérifier_Ordre_Livraison(solution):
 
 ### 8.1 Tableau Comparatif
 
-| Critère            | CP-SAT (Générique)            | Ad-hoc (Manuel)            |
+| Critère            | CP (Générique)                | Ad-hoc (Manuel)            |
 | ------------------ | ----------------------------- | -------------------------- |
 | **Bibliothèque**   | OR-Tools (externe)            | Python standard uniquement |
 | **Optimalité**     | Garantie (si temps suffisant) | Heuristique                |
@@ -423,7 +423,7 @@ Fonction Vérifier_Ordre_Livraison(solution):
 
 ### 8.2 Analyse Théorique
 
-**CP-SAT** :
+**CP** :
 
 - Méthode complète (explore tout l'espace si besoin)
 - Propagation de contraintes réduit l'espace de recherche
@@ -439,7 +439,7 @@ Fonction Vérifier_Ordre_Livraison(solution):
 
 ### 8.3 Choix de l'Approche
 
-**Utiliser CP-SAT si** :
+**Utiliser CP si** :
 
 - Optimalité requise
 - Instances petites/moyennes (M ≤ 100)
@@ -511,7 +511,7 @@ Le problème de bin packing 3D avec contraintes d'ordre est un problème NP-diff
 
 **Deux approches complémentaires** :
 
-1. **CP-SAT** : Exacte, optimale, puissante sur petites instances
+1. **CP** : Exacte, optimale, puissante sur petites instances
 2. **Ad-hoc** : Rapide, scalable, sans dépendance externe
 
 ### Contributions

@@ -1,6 +1,6 @@
 """
 Classes communes pour les solveurs de bin packing 3D.
-Partagées entre CP-SAT et MILP.
+Partagées entre CP et Ad-hoc.
 """
 
 from typing import Optional

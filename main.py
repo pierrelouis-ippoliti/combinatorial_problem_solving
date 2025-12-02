@@ -1,7 +1,7 @@
 """
 Script principal pour résoudre le problème de bin packing 3D.
 Supporte deux approches:
-- Solveur générique: CP-SAT (OR-Tools)
+- Solveur générique: CP (OR-Tools)
 - Approche ad-hoc: Heuristiques + Recherche locale (implémentation manuelle)
 """
 
@@ -30,7 +30,7 @@ def read_input(file_handle=sys.stdin) -> Tuple:
 
 
 def solve_with_cp(vehicle_dims, items, time_limit, max_vehicles):
-    """Résout avec le solveur CP-SAT"""
+    """Résout avec le solveur CP"""
     from src.solver_cp import Vehicle, Item, BinPacking3DSolver
     
     L, W, H = vehicle_dims
@@ -102,13 +102,13 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Exemples d'utilisation:
-  # Utiliser CP-SAT (solveur générique) avec l'entrée standard
+  # Utiliser CP (solveur générique) avec l'entrée standard
   python main.py --solver cp < input.txt
   
   # Utiliser l'approche ad-hoc avec un fichier d'entrée
   python main.py --solver adhoc --input tests/samples/input.sample
   
-  # Utiliser CP-SAT avec limite de temps de 30 secondes
+  # Utiliser CP avec limite de temps de 30 secondes
   python main.py --solver cp --time-limit 30 < input.txt
   
   # Visualiser le résultat
@@ -118,7 +118,7 @@ Exemples d'utilisation:
     )
     
     parser.add_argument('--solver', type=str, choices=['cp', 'adhoc'], default='cp',
-                       help='Choix du solveur: cp (CP-SAT générique) ou adhoc (heuristiques + recherche locale)')
+                       help='Choix du solveur: cp (CP générique) ou adhoc (heuristiques + recherche locale)')
     parser.add_argument('--input', type=str,
                        help='Fichier d\'entrée (stdin par défaut)')
     parser.add_argument('--time-limit', type=int, default=300,

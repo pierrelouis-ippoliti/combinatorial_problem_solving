@@ -1,5 +1,5 @@
 """
-Système de benchmarking pour comparer CP-SAT (générique) vs Ad-hoc.
+Système de benchmarking pour comparer CP (générique) vs Ad-hoc.
 Mesure les performances sur différentes métriques et génère des rapports.
 """
 
@@ -15,7 +15,7 @@ import statistics
 
 
 class BenchmarkRunner:
-    """Exécute et compare les performances CP-SAT vs Ad-hoc"""
+    """Exécute et compare les performances CP vs Ad-hoc"""
     
     def __init__(self, test_dir: str, output_dir: str, time_limit: int = 60):
         self.test_dir = test_dir
@@ -122,7 +122,7 @@ class BenchmarkRunner:
     def run_benchmark(self, test_files: List[str]):
         """Exécute le benchmark sur une liste de fichiers"""
         print("\n" + "="*60)
-        print("BENCHMARK : CP-SAT (Générique) vs Ad-hoc")
+        print("BENCHMARK : CP (Générique) vs Ad-hoc")
         print("="*60 + "\n")
         
         for i, test_file in enumerate(test_files, 1):
@@ -133,8 +133,8 @@ class BenchmarkRunner:
             lower_bound = self.compute_lower_bound(test_file)
             print(f"  Borne inférieure: {lower_bound} véhicules")
             
-            # Exécuter CP-SAT
-            print(f"  CP-SAT...", end='', flush=True)
+            # Exécuter CP
+            print(f"  CP...", end='', flush=True)
             cp_result = self.run_solver('cp', test_file)
             print(f" {cp_result['status']} en {cp_result['time']:.2f}s", end='')
             if cp_result['vehicles'] is not None:
@@ -180,7 +180,7 @@ class BenchmarkRunner:
         txt_file = os.path.join(self.output_dir, f"benchmark_{timestamp}.txt")
         with open(txt_file, 'w') as f:
             f.write("="*80 + "\n")
-            f.write("RAPPORT DE BENCHMARK : CP-SAT vs Ad-hoc\n")
+            f.write("RAPPORT DE BENCHMARK : CP vs Ad-hoc\n")
             f.write("="*80 + "\n\n")
             f.write(f"Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
             f.write(f"Nombre de tests: {len(self.results)}\n")
@@ -213,7 +213,7 @@ class BenchmarkRunner:
             f.write("STATISTIQUES GLOBALES\n")
             f.write("="*80 + "\n\n")
             
-            f.write(f"CP-SAT (Générique):\n")
+            f.write(f"CP (Générique):\n")
             f.write(f"  - Réussite: {cp_successes}/{len(self.results)} ({100*cp_successes/len(self.results):.1f}%)\n")
             if cp_times:
                 f.write(f"  - Temps moyen: {statistics.mean(cp_times):.2f}s\n")
@@ -242,7 +242,7 @@ class BenchmarkRunner:
                 if speedup > 1:
                     f.write(f"  → Ad-hoc est {speedup:.2f}x plus rapide en moyenne\n")
                 else:
-                    f.write(f"  → CP-SAT est {1/speedup:.2f}x plus rapide en moyenne\n")
+                    f.write(f"  → CP est {1/speedup:.2f}x plus rapide en moyenne\n")
             
             f.write("\n")
             
@@ -254,7 +254,7 @@ class BenchmarkRunner:
             for result in self.results:
                 f.write(f"Test: {result['test_name']}\n")
                 f.write(f"  Borne inférieure: {result['lower_bound']} véhicules\n")
-                f.write(f"  CP-SAT: {result['cp']['status']} en {result['cp']['time']:.2f}s")
+                f.write(f"  CP: {result['cp']['status']} en {result['cp']['time']:.2f}s")
                 if result['cp']['vehicles'] is not None:
                     gap = ((result['cp']['vehicles'] - result['lower_bound']) / result['lower_bound']) * 100
                     f.write(f" ({result['cp']['vehicles']} véhicules, gap: {gap:.1f}%)")
@@ -276,7 +276,7 @@ class BenchmarkRunner:
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Benchmark CP-SAT vs Ad-hoc')
+    parser = argparse.ArgumentParser(description='Benchmark CP vs Ad-hoc')
     parser.add_argument('--test-dir', type=str, default='tests/instances',
                        help='Répertoire contenant les tests')
     parser.add_argument('--output-dir', type=str, default='benchmarks/results',

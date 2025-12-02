@@ -32,8 +32,8 @@ projet-rpc/
 ├── visualize.py            # Visualisateur fourni (original)
 │
 ├── src/
-│   ├── solver_cp.py        # Solveur CP-SAT (OR-Tools)
-│   ├── solver_milp.py      # Solveur MILP (PuLP)
+│   ├── solver_cp.py        # Solveur CP (OR-Tools)
+│   ├── solver_adhoc.py      # Solveur Ad-hoc (Manuel)
 │   ├── generate_tests.py   # Générateur de jeux de tests
 │   └── benchmark.py        # Système de benchmarking
 │
@@ -78,11 +78,11 @@ pip install -r requirements.txt
 Le script `main.py` offre une interface unifiée pour les deux solveurs :
 
 ```bash
-# Utiliser CP-SAT (recommandé)
+# Utiliser CP (recommandé)
 python main.py --solver cp < input.txt
 
-# Utiliser MILP
-python main.py --solver milp < input.txt
+# Utiliser Ad-hoc
+python main.py --solver adhoc < input.txt
 
 # Avec fichier d'entrée
 python main.py --solver cp --input tests/bronze_easy_001.txt
@@ -131,7 +131,7 @@ Le benchmark génère :
 
 - Un rapport JSON détaillé avec toutes les métriques
 - Un rapport texte lisible avec analyses statistiques
-- Comparaison directe CP vs MILP
+- Comparaison directe CP vs Ad-hoc
 
 ### Visualisation
 
@@ -152,17 +152,17 @@ Voir [docs/modelisation.md](docs/modelisation.md) pour la documentation complèt
 
 ### Résumé des Approches
 
-#### CP-SAT (Programmation par Contraintes)
+#### CP (Programmation par Contraintes)
 
 - **Avantages** : Expression naturelle des contraintes géométriques, contrainte globale NoOverlap3D, rapide sur instances moyennes
 - **Inconvénients** : Peut être lent sur très grandes instances
 - **Recommandé pour** : Toutes les leagues, particulièrement Gold avec ordres de livraison
 
-#### MILP (Programmation Linéaire en Nombres Entiers)
+#### Ad-hoc (Implémentation Manuelle)
 
-- **Avantages** : Garantie d'optimalité, solveurs matures, bonnes bornes
-- **Inconvénients** : Formulation Big-M complexe, grand nombre de variables
-- **Recommandé pour** : Petites instances, validation de qualité des solutions CP
+- **Avantages** : Rapide, contrôle total, pas de dépendance externe
+- **Inconvénients** : Pas de garantie d'optimalité
+- **Recommandé pour** : Très grandes instances, solutions rapides
 
 ---
 
@@ -184,7 +184,7 @@ Le système de benchmarking mesure :
 
 ### Comparaison
 
-- **Comparaison directe** : CP vs MILP sur mêmes instances
+- **Comparaison directe** : CP vs Ad-hoc sur mêmes instances
 - **Solutions meilleures/égales/moins bonnes**
 - **Trade-off qualité/temps**
 
@@ -219,7 +219,7 @@ v_1 x_1 y_1 z_1 x_1' y_1' z_1'    # ...
 ### Modélisation (/7)
 
 ✅ Données, variables et contraintes clairement définies  
-✅ Recherche et choix argumenté de deux méthodes (CP-SAT et MILP)  
+✅ Recherche et choix argumenté de deux méthodes (CP et Ad-hoc)  
 ✅ Formulation appropriée pour chaque méthode  
 ✅ Prise en compte du contexte (leagues, scalabilité)
 
@@ -247,13 +247,13 @@ v_1 x_1 y_1 z_1 x_1' y_1' z_1'    # ...
 
 ### Solveurs Utilisés
 
-- **OR-Tools CP-SAT** : [Documentation officielle](https://developers.google.com/optimization)
-- **PuLP** : [Documentation officielle](https://coin-or.github.io/pulp/)
+- **OR-Tools CP** : [Documentation officielle](https://developers.google.com/optimization)
+- **Python Standard** : [Documentation officielle](https://docs.python.org/3/)
 
 ### Algorithmes
 
-- Propagation de contraintes (CP-SAT)
-- Branch and Bound (MILP)
+- Propagation de contraintes (CP)
+- Recherche Locale (Ad-hoc)
 - Contraintes globales (NoOverlap)
 
 ### Problème
@@ -278,7 +278,7 @@ v_1 x_1 y_1 z_1 x_1' y_1' z_1'    # ...
 1. **Bris de symétrie** : Contraintes additionnelles
 2. **Preprocessing** : Détection d'items non compatibles
 3. **Coupes** : Génération de contraintes valides
-4. **Warm start** : Utiliser solution CP pour initialiser MILP
+4. **Warm start** : Utiliser solution Ad-hoc pour initialiser CP
 
 ---
 

@@ -40,7 +40,7 @@ fonction PROPAGATION(contraintes, domaines):
 
 ### Dans notre projet
 
-OR-Tools CP-SAT utilise un moteur de propagation sophistiqué avec:
+OR-Tools CP utilise un moteur de propagation sophistiqué avec:
 
 - Propagation paresseuse (lazy propagation)
 - Watchlists pour surveiller les contraintes actives
@@ -224,17 +224,17 @@ fonction ANALYSER_CONFLIT(conflit, graphe_implication):
 - **Backtracking non-chronologique** : Saute directement au niveau pertinent
 - **Redémarrages** : Échappe aux mauvaises branches
 
-### Dans CP-SAT
+### Dans CP
 
-OR-Tools CP-SAT intègre un solveur SAT basé sur CDCL pour les variables booléennes.
+OR-Tools CP intègre un solveur SAT basé sur CDCL pour les variables booléennes.
 
 ---
 
-## 5. CP-SAT (Constraint Programming - SAT)
+## 5. CP (Constraint Programming)
 
 ### Hybridation CP + SAT
 
-CP-SAT combine les forces de la programmation par contraintes et de SAT.
+CP combine les forces de la programmation par contraintes et de SAT.
 
 ### Architecture
 
@@ -286,7 +286,7 @@ fonction OPTIMIZE(problème, objectif):
         meilleure_solution ← solution
 ```
 
-### Techniques d'OR-Tools CP-SAT
+### Techniques d'OR-Tools CP
 
 - **LNS (Large Neighborhood Search)** : Recherche locale guidée
 - **Core-guided** : Utilisation de cores UNSAT pour optimisation
@@ -523,14 +523,13 @@ fonction RECHERCHE_TABOU(s₀, taille_tabou):
 
 ## Comparaison des Méthodes
 
-| Méthode              | Type        | Garantie          | Rapidité    | Scalabilité   |
-| -------------------- | ----------- | ----------------- | ----------- | ------------- |
-| **CP**               | Exact       | Optimalité\*      | Moyenne     | Bonne (≤ 500) |
-| **DPLL/CDCL**        | Exact       | Satisfaction      | Rapide      | Excellente    |
-| **CP-SAT**           | Exact       | Optimalité        | Rapide      | Bonne         |
-| **Simplexe**         | Exact       | Optimalité (PL)   | Très rapide | Excellente    |
-| **Branch & Cut**     | Exact       | Optimalité (MILP) | Moyenne     | Moyenne       |
-| **Recherche Locale** | Heuristique | Aucune            | Très rapide | Excellente    |
+| Méthode              | Type        | Garantie          | Rapidité    | Scalabilité |
+| -------------------- | ----------- | ----------------- | ----------- | ----------- |
+| **CP**               | Exact       | Optimalité        | Rapide      | Bonne       |
+| **DPLL/CDCL**        | Exact       | Satisfaction      | Rapide      | Excellente  |
+| **Simplexe**         | Exact       | Optimalité (PL)   | Très rapide | Excellente  |
+| **Branch & Cut**     | Exact       | Optimalité (MILP) | Moyenne     | Moyenne     |
+| **Recherche Locale** | Heuristique | Aucune            | Très rapide | Excellente  |
 
 \*avec timeout suffisant
 
@@ -540,7 +539,7 @@ fonction RECHERCHE_TABOU(s₀, taille_tabou):
 
 ### Bin Packing 3D
 
-**Pourquoi CP-SAT ?**
+**Pourquoi CP ?**
 
 1. **Contraintes géométriques** → Propagateurs efficaces
 2. **Objectif de minimisation** → Optimisation intégrée

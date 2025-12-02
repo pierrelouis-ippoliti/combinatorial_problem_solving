@@ -8,7 +8,7 @@ Résolution du problème de bin packing 3D avec contraintes d'ordre de livraison
 
 Le projet implémente deux approches conformes au sujet :
 
-1. **Solveur générique** : CP-SAT (Programmation par Contraintes avec OR-Tools)
+1. **Solveur générique** : CP (Programmation par Contraintes avec OR-Tools)
 2. **Approche ad-hoc** : Heuristiques First Fit Decreasing + Recherche locale  
    → Implémentation manuelle **sans bibliothèque externe**
 
@@ -27,7 +27,7 @@ pip install -r requirements.txt
 projet-rpc/
 ├── src/                      # Code source
 │   ├── common.py            # Classes partagées (Item, Vehicle, Solution)
-│   ├── solver_cp.py         # Solveur générique CP-SAT
+│   ├── solver_cp.py         # Solveur générique CP
 │   ├── solver_adhoc.py      # Approche ad-hoc (sans lib externe)
 │   ├── generate_tests.py   # Générateur de tests
 │   ├── benchmark.py         # Système de benchmark
@@ -54,7 +54,7 @@ projet-rpc/
 ### Tests rapides
 
 ```bash
-# Tester avec CP-SAT (solveur générique)
+# Tester avec CP (solveur générique)
 python main.py --solver cp --input tests/samples/input.sample
 
 # Tester avec approche ad-hoc (implémentation manuelle)
@@ -96,7 +96,7 @@ make stats             # Affiche les statistiques du projet
 # Générer les instances de test
 python src/generate_tests.py --output-dir tests/instances --num-tests 5
 
-# Comparer CP-SAT vs Ad-hoc
+# Comparer CP vs Ad-hoc
 python src/benchmark.py --test-dir tests/instances --time-limit 30
 
 # Valider une solution
@@ -134,7 +134,7 @@ v x0 y0 z0 x1 y1 z1    # Pour chaque article : véhicule, coordonnées min et ma
 
 ## Approches Implémentées
 
-### 1. CP-SAT (Solveur Générique)
+### 1. CP (Solveur Générique)
 
 - Bibliothèque : OR-Tools (Google)
 - Contraintes globales : NoOverlap3D

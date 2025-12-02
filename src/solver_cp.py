@@ -1,9 +1,9 @@
 """
-Solveur basé sur la Programmation par Contraintes (CP-SAT) avec OR-Tools
+Solveur basé sur la Programmation par Contraintes (CP) avec OR-Tools
 pour le problème de bin packing 3D avec contraintes d'ordre de livraison.
 
 Approche:
-- Utilisation de CP-SAT d'OR-Tools (Google)
+- Utilisation de CP d'OR-Tools (Google)
 - Variables d'intervalles pour chaque dimension
 - Contrainte NoOverlap2D pour gérer le non-chevauchement
 - Contraintes de précédence pour les ordres de livraison
@@ -19,7 +19,7 @@ from .common import Item, Vehicle
 
 
 class BinPacking3DSolver:
-    """Solveur CP-SAT pour le bin packing 3D"""
+    """Solveur CP pour le bin packing 3D"""
     
     def __init__(self, vehicle: Vehicle, items: List[Item], max_vehicles: int = None, time_limit: int = 300):
         self.vehicle = vehicle
@@ -47,7 +47,7 @@ class BinPacking3DSolver:
         return True
     
     def build_model(self):
-        """Construit le modèle CP-SAT"""
+        """Construit le modèle CP"""
         
         # Variables de décision pour chaque article
         self.x = []  # Position x (longueur)
@@ -274,7 +274,7 @@ def main():
     """Point d'entrée principal"""
     import argparse
     
-    parser = argparse.ArgumentParser(description='Solveur CP-SAT pour bin packing 3D')
+    parser = argparse.ArgumentParser(description='Solveur CP pour bin packing 3D')
     parser.add_argument('--input', type=str, help='Fichier d\'entrée (stdin par défaut)')
     parser.add_argument('--time-limit', type=int, default=300, help='Limite de temps en secondes')
     parser.add_argument('--max-vehicles', type=int, help='Nombre maximum de véhicules')

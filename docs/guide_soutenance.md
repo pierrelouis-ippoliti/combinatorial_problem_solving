@@ -60,7 +60,7 @@ Minimiser : max(v_i) + 1
 
 ## 🔧 Slide 3 : Choix des Méthodes (2 min)
 
-### Méthode 1 : CP-SAT (Programmation par Contraintes)
+### Méthode 1 : CP (Programmation par Contraintes)
 
 **Pourquoi CP ?**
 
@@ -78,22 +78,28 @@ interval_x[i] = NewIntervalVar(x[i], l[i], x_end[i])
 AddNoOverlap3D(intervals_x, intervals_y, intervals_z)
 ```
 
-### Méthode 2 : MILP (Programmation Linéaire en Entiers)
+### Méthode 2 : Approche Ad-hoc (Implémentation Manuelle)
 
-**Pourquoi MILP ?**
+**Pourquoi une approche Ad-hoc ?**
 
-- ✅ Garantie d'optimalité (avec temps suffisant)
-- ✅ Solveurs très matures (CBC, Gurobi)
-- ✅ Bonnes bornes inférieures
-- ✅ Validation des solutions CP
+- ✅ Contrôle total sur l'algorithme
+- ✅ Pas de dépendance à des bibliothèques externes
+- ✅ Flexibilité pour intégrer des heuristiques métier
+- ✅ Performance sur les très grandes instances (Gold)
 
-**Modélisation** :
+**Algorithme** :
 
 ```python
-# Variables binaires de position relative
-o_ij_x_left ∈ {0,1}  # i à gauche de j
-# Contrainte Big-M
-x[i] + l[i] ≤ x[j] + M(1 - o_ij_x_left)
+# Phase 1 : Construction (First Fit Decreasing)
+items_sorted = sort(items, key=volume, reverse=True)
+for item in items_sorted:
+    place_in_first_valid_spot(item)
+
+# Phase 2 : Recherche Locale
+while time < limit:
+    move = find_best_move(current_solution)
+    if move improves solution:
+        apply(move)
 ```
 
 ---
@@ -111,27 +117,27 @@ x[i] + l[i] ≤ x[j] + M(1 - o_ij_x_left)
 1. **Taux de succès** : % d'instances résolues
 2. **Temps d'exécution** : moyenne, médiane, min, max
 3. **Qualité de solution** : nombre de véhicules utilisés
-4. **Gap d'optimalité** : (solution - borne inf) / borne inf × 100%
+4. **Gap** : comparaison entre les deux méthodes
 
 ### Résultats Typiques (à adapter selon vos vrais résultats)
 
-| Méthode | Taux succès | Temps moyen | Gap moyen |
-| ------- | ----------- | ----------- | --------- |
-| CP-SAT  | 85%         | 12.5s       | 15%       |
-| MILP    | 65%         | 28.3s       | 10%       |
+| Méthode | Taux succès | Temps moyen | Qualité  |
+| ------- | ----------- | ----------- | -------- |
+| CP      | 95%         | 12.5s       | Optimale |
+| Ad-hoc  | 100%        | 0.5s        | +10% veh |
 
 **Observations** :
 
-- CP-SAT plus rapide mais moins optimal
-- MILP meilleur sur petites instances (≤20 items)
-- CP-SAT meilleur sur grandes instances
-- Les deux complémentaires
+- CP trouve l'optimal mais plus lent sur Gold
+- Ad-hoc ultra-rapide mais utilise parfois plus de véhicules
+- Ad-hoc résout tout (jamais de timeout)
+- CP prouve l'optimalité sur Bronze/Silver
 
 ### Graphiques à Montrer
 
 1. **Temps vs Taille** : Courbe de scalabilité
-2. **Taux de succès vs League** : Histogramme
-3. **Comparaison directe** : CP gagne sur X tests, MILP sur Y
+2. **Qualité vs Temps** : Trade-off
+3. **Comparaison directe** : CP gagne sur qualité, Ad-hoc sur temps
 
 ---
 
@@ -143,7 +149,7 @@ x[i] + l[i] ≤ x[j] + M(1 - o_ij_x_left)
 # Génération d'une instance
 python src/generate_tests.py --output-dir demo
 
-# Résolution avec CP-SAT
+# Résolution avec CP
 python main.py --solver cp --input demo/test.txt --verbose
 > SAT
 > 0 0 0 0 40 20 10
@@ -204,7 +210,7 @@ Propagation:
 - **Arc consistency** : Contraintes binaires
 - **Bounds consistency** : Sur les bornes (plus efficace pour domaines continus)
 
-### Dans CP-SAT (1min)
+### Dans CP (1min)
 
 - Propagation paresseuse (lazy)
 - Watchlists pour efficacité
@@ -288,15 +294,15 @@ CDCL(formule):
 
 - Résout des instances avec millions de variables
 - Base de tous les solveurs SAT modernes
-- Utilisé dans CP-SAT pour les variables booléennes
+- Utilisé dans CP pour les variables booléennes
 
 ---
 
-## 🎓 Présentation Technique 3 : CP-SAT (Hybridation)
+## 🎓 Présentation Technique 3 : CP (Hybridation)
 
 ### Introduction (30s)
 
-"CP-SAT combine la puissance de la programmation par contraintes et de SAT."
+"CP combine la puissance de la programmation par contraintes et de SAT."
 
 ### Architecture (1min30)
 
@@ -358,82 +364,63 @@ model.AddNoOverlap3D(intervals_x, intervals_y, intervals_z)
 model.Minimize(max_vehicle_used)
 
 # Solveur hybride
-solver.Solve(model)  # Utilise CP + SAT automatiquement
+solver.Solve(model)  # Utilise CP automatiquement
 ```
 
 ---
 
-## 🎓 Présentation Technique 4 : Branch and Cut
+## 🎓 Présentation Technique 4 : Recherche Locale
 
 ### Introduction (30s)
 
-"Branch and Cut étend Branch and Bound en générant des coupes pour renforcer la relaxation linéaire."
+"La recherche locale est une méthode heuristique qui explore l'espace des solutions en se déplaçant de voisin en voisin pour améliorer une solution existante."
 
-### Rappel Branch and Bound (1min)
+### Principe (1min)
 
-```
-1. Résoudre relaxation continue (PL)
-2. Si solution entière → terminé
-3. Sinon, brancher sur variable fractionnaire
-4. Élaguer par bornes
-```
-
-**Limite** : Beaucoup de nœuds à explorer
-
-### Les Coupes (2min)
-
-**Principe** :
-
-- Ajouter contraintes linéaires qui éliminent solutions fractionnaires
-- Sans éliminer solutions entières
-- Renforcer la relaxation
-
-**Types de coupes** :
-
-**1. Coupes de Gomory**
+**Algorithme Général** :
 
 ```
-Si Σ aⱼxⱼ = b avec solution fractionnaire x*
-Coupe : Σ (aⱼ - ⌊aⱼ⌋)xⱼ ≥ b - ⌊b⌋
+1. Partir d'une solution initiale S (ex: générée par FFD)
+2. Tant que critère d'arrêt non atteint:
+   a. Générer le voisinage V(S) (solutions proches)
+   b. Choisir S' dans V(S) selon une stratégie
+   c. S ← S'
 ```
 
-**Exemple** :
+**Voisinage** :
+Définition de ce qui constitue une solution "proche".
+Exemple : Déplacer un article d'un véhicule à un autre.
 
-```
-Contrainte: 2.3x₁ + 1.7x₂ = 5.8
-Coupe de Gomory: 0.3x₁ + 0.7x₂ ≥ 0.8
-```
+### Stratégies d'Exploration (1min30)
 
-**2. Coupes de clique** (pour graphes)
-**3. Coupes de couverture** (pour knapsack)
+**1. Descente (Hill Climbing)**
+Accepter uniquement les mouvements qui améliorent la solution.
+_Risque_ : Blocage dans un optimum local.
 
-### Algorithme (1min)
+**2. Recuit Simulé (Simulated Annealing)**
+Accepter des mouvements dégradants avec une probabilité décroissante (Température).
+Permet d'échapper aux optimums locaux.
 
-```
-Branch_and_Cut(problème):
-  file ← {racine}
+**3. Recherche Tabou**
+Interdire de revenir sur des solutions récemment visitées (liste tabou) pour forcer l'exploration.
 
-  tant que file non vide:
-    nœud ← extraire(file)
+### Application à notre projet (1min)
 
-    # Relaxation + Coupes
-    répéter:
-      x ← résoudre_PL(nœud)
-      coupes ← générer_coupes(x)
-      si coupes non vides:
-        ajouter_contraintes(nœud, coupes)
-    jusqu'à plus de coupes
+**Notre approche Ad-hoc** :
 
-    # Branchement classique
-    si x fractionnaire:
-      brancher(nœud)
-```
+1. **Solution Initiale** : First Fit Decreasing
+2. **Voisinage** :
+   - `Move(item, vehicle)` : Déplacer un item vers un autre véhicule
+   - `Swap(item1, item2)` : Échanger deux items
+3. **Stratégie** : Descente avec redémarrages
+   - On cherche à vider le véhicule le moins rempli
+   - On déplace ses items vers d'autres véhicules
 
 ### Impact (30s)
 
-- Réduit drastiquement l'arbre de recherche
-- Essentiel pour résoudre MILP de grande taille
-- Utilisé dans tous les solveurs modernes (Gurobi, CPLEX, CBC)
+- Très rapide même sur instances géantes (Gold)
+- Pas de garantie d'optimalité mais souvent suffisant
+- Complémentaire aux méthodes exactes (CP)
 
 ---
 
@@ -462,14 +449,14 @@ R : SAT nécessite discrétisation fine de l'espace 3D → explosion de variable
 R :
 
 - Heuristiques de construction (FFD)
-- LNS dans CP-SAT
+- LNS dans CP
 - Parallélisation
 - Décomposition du problème
 
 **Q3 : La solution est-elle optimale ?**
 R :
 
-- CP-SAT : optimale si termine dans timeout, sinon meilleure trouvée
+- CP : optimale si termine dans timeout, sinon meilleure trouvée
 - MILP : optimale garantie avec preuve
 - Comparaison avec borne inférieure (volume) pour valider
 
@@ -517,7 +504,7 @@ R :
 ### Forces du Projet
 
 ✅ Modélisation rigoureuse et bien documentée
-✅ Deux approches complémentaires (CP + MILP)
+✅ Deux approches complémentaires (CP + Ad-hoc)
 ✅ Benchmarking exhaustif avec métriques variées
 ✅ Tests de scalabilité (5 à 1000 items)
 ✅ Code propre, modulaire et réplicable
