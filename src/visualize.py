@@ -317,9 +317,10 @@ if __name__ == "__main__":
         i += 1
     (L, W, H) = args.truck_dimensions
     # Drawing the truck
-    svg_content.append(voxel(-2, 0, 0, 0, H + 10, W + 10, rgb(64, 64, 64), (0, 0, 0, L, H, W)))
-    svg_content.append(voxel(0, -2, 0, L + 10, 0, W + 10, rgb(32, 32, 32), (0, 0, 0, L, H, W)))
-    svg_content.append(voxel(0, 0, -2, L + 10, H + 10, 0, rgb(0, 0, 0), (0, 0, 0, L, H, W)))
+    svg_content.append(voxel(-2, 0, 0, 0, W + 10, H + 10, rgb(64, 64, 64), (0, 0, 0, L, W, H)))
+    svg_content.append(voxel(0, -2, 0, L + 10, 0, H + 10, rgb(32, 32, 32), (0, 0, 0, L, W, H)))
+    svg_content.append(voxel(0, 0, -2, L + 10, W + 10, 0, rgb(0, 0, 0), (0, 0, 0, L, W, H)))
+
     for y in range(0, W, 10):
         for z in range(0, H, 10):
             pass
